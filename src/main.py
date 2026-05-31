@@ -1,0 +1,39 @@
+from pathlib import Path
+
+from fastapi import FastAPI
+
+from src.api.routes import router
+from src.config.loader import load_config
+from src.router.engine import RouterEngine
+
+
+CONFIG_PATH = Path(__file__).parent.parent / "config.yaml"
+
+
+def create_app() -> FastAPI:
+    config = load_config(str(CONFIG_PATH))
+    engine = RouterEngine(config)
+
+    app = FastAPI(title="OpenRouter-Louie", version="0.1.0")
+    app.state.config = config
+    app.state.router_engine = engine
+    app.include_router(router)
+
+    return app
+
+
+def main():
+    import uvicorn
+
+    config = load_config(str(CONFIG_PATH))
+    uvicorn.run(
+        "src.main:create_app",
+        host=config.server.host,
+        port=config.server.port,
+        factory=True,
+        reload=False,
+    )
+
+
+if __name__ == "__main__":
+    main()
