@@ -1,0 +1,54 @@
+server:
+  host: "0.0.0.0"
+  port: 8000
+  default_model: "auto"
+
+models:
+  deepseek-v3:
+    provider: deepseek
+    api_base: "https://api.deepseek.com/v1"
+    api_key: "${DEEPSEEK_API_KEY}"
+    model: "deepseek-chat"
+    type: text
+    timeout: 60
+
+  xiaomi-vision:
+    provider: xiaomi
+    api_base: "https://api.xiaomi.com/v1"
+    api_key: "${XIAOMI_API_KEY}"
+    model: "mi-mo-vision"
+    type: multimodal
+    timeout: 120
+
+  zhipu-glm4:
+    provider: zhipu
+    api_base: "https://open.bigmodel.cn/api/paas/v4"
+    api_key: "${ZHIPU_API_KEY}"
+    model: "glm-4-plus"
+    type: text
+    timeout: 60
+
+  zhipu-glm4v:
+    provider: zhipu
+    api_base: "https://open.bigmodel.cn/api/paas/v4"
+    api_key: "${ZHIPU_API_KEY}"
+    model: "glm-4v-plus"
+    type: multimodal
+    timeout: 120
+
+rules:
+  - name: "multimodal-to-xiaomi"
+    conditions:
+      - type: content_check
+        field: has_image
+        operator: equals
+        value: true
+    target: xiaomi-vision
+    fallback:
+      - zhipu-glm4v
+
+  - name: "default-text-to-deepseek"
+    conditions: []
+    target: deepseek-v3
+    fallback:
+      - zhipu-glm4
