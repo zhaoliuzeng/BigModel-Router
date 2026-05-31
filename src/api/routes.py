@@ -18,7 +18,7 @@ async def chat_completions(request: Request):
     if stream:
         async def generate():
             try:
-                result = engine.route(messages, stream=True)
+                result = await engine.route(messages, stream=True)
                 async for chunk in result:
                     yield f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n"
                 yield "data: [DONE]\n\n"
