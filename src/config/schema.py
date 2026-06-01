@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel
 
 
@@ -12,7 +14,7 @@ class ModelConfig(BaseModel):
     api_base: str
     api_key: str
     model: str
-    type: str
+    type: Literal["text", "multimodal"]
     timeout: int = 60
 
 
