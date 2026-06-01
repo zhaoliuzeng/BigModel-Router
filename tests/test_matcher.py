@@ -18,7 +18,7 @@ def test_match_first_rule_with_image():
         make_rule("r2", [], "text-model"),
     ]
     matcher = RuleMatcher(rules)
-    target, fallback = matcher.match({"has_image": True})
+    target, name, fallback = matcher.match({"has_image": True})
     assert target == "vision-model"
     assert fallback == ["fallback-1"]
 
@@ -29,7 +29,7 @@ def test_match_fallback_to_default_rule():
         make_rule("r2", [], "text-model", ["fallback-text"]),
     ]
     matcher = RuleMatcher(rules)
-    target, fallback = matcher.match({"has_image": False})
+    target, name, fallback = matcher.match({"has_image": False})
     assert target == "text-model"
     assert fallback == ["fallback-text"]
 
@@ -39,7 +39,7 @@ def test_match_empty_conditions_is_catch_all():
         make_rule("catch-all", [], "default-model"),
     ]
     matcher = RuleMatcher(rules)
-    target, fallback = matcher.match({"has_image": True})
+    target, name, fallback = matcher.match({"has_image": True})
     assert target == "default-model"
 
 
@@ -49,7 +49,7 @@ def test_match_respects_order():
         make_rule("second", [RuleCondition(type="content_check", field="has_image", operator="equals", value=True)], "another-vision"),
     ]
     matcher = RuleMatcher(rules)
-    target, _ = matcher.match({"has_image": True})
+    target, name, _ = matcher.match({"has_image": True})
     assert target == "vision-model"
 
 
@@ -67,5 +67,5 @@ def test_condition_equals_with_string_value():
         make_rule("r1", [RuleCondition(type="content_check", field="language", operator="equals", value="zh")], "chinese-model"),
     ]
     matcher = RuleMatcher(rules)
-    target, _ = matcher.match({"language": "zh"})
+    target, name, _ = matcher.match({"language": "zh"})
     assert target == "chinese-model"

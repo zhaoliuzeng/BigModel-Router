@@ -12,13 +12,15 @@ async def chat_completions(request: Request):
     body = await request.json()
     messages: list[dict[str, Any]] = body.get("messages", [])
     stream: bool = body.get("stream", False)
+    tools: list[dict[str, Any]] | None = body.get("tools")
+    tool_choice: Any = body.get("tool_choice")
 
     engine = request.app.state.router_engine
 
     if stream:
         async def generate():
             try:
-                result = await engine.route(messages, stream=True)
+                result = await engine.route(messages, stream=True, tools=tools, tool_choice=tool_choice)
                 async for chunk in result:
                     yield f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n"
                 yield "data: [DONE]\n\n"
@@ -44,7 +46,7 @@ async def chat_completions(request: Request):
         )
 
     try:
-        result = await engine.route(messages, stream=False)
+        result = await engine.route(messages, stream=False, tools=tools, tool_choice=tool_choice)
         return JSONResponse(content=result)
     except Exception as e:
         return JSONResponse(

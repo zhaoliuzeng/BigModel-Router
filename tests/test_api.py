@@ -124,7 +124,7 @@ def test_chat_completions_streaming(client):
 
         assert response.status_code == 200
         lines = response.text.strip().split("\n\n")
-        assert len(lines) >= 2
+        assert len(lines) == 3
         assert "Hello" in lines[0]
         assert "[DONE]" in lines[-1]
 

@@ -13,6 +13,8 @@ class ModelInvoker:
         model_key: str,
         fallback_keys: list[str],
         messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+        tool_choice: Any = None,
     ) -> dict[str, Any]:
         chain = [model_key] + fallback_keys
         last_error: Exception | None = None
@@ -21,7 +23,7 @@ class ModelInvoker:
             if cfg is None:
                 continue
             try:
-                return await invoke_model(cfg, messages)
+                return await invoke_model(cfg, messages, tools, tool_choice)
             except Exception as e:
                 last_error = e
         raise last_error or RuntimeError("all models in chain failed")
@@ -31,6 +33,8 @@ class ModelInvoker:
         model_key: str,
         fallback_keys: list[str],
         messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+        tool_choice: Any = None,
     ) -> AsyncIterator[dict[str, Any]]:
         chain = [model_key] + fallback_keys
         last_error: Exception | None = None
@@ -39,7 +43,7 @@ class ModelInvoker:
             if cfg is None:
                 continue
             try:
-                async for chunk in invoke_model_stream(cfg, messages):
+                async for chunk in invoke_model_stream(cfg, messages, tools, tool_choice):
                     yield chunk
                 return
             except Exception as e:
