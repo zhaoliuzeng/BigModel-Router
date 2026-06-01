@@ -13,6 +13,10 @@ class RouterEngine:
         self._matcher = RuleMatcher(config.rules)
         self._invoker = ModelInvoker(config.models)
 
+    def reload(self, config: AppConfig):
+        self._matcher = RuleMatcher(config.rules)
+        self._invoker = ModelInvoker(config.models)
+
     async def route(
         self,
         messages: list[dict[str, Any]],
